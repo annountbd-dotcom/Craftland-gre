@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.state/
+token_cache.json
+src/accs.txt
+.venv/
+*.log

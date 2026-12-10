@@ -1,0 +1,26 @@
+[Unit]
+Description=FF Panel (Craftland + guest generator)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ffpanel
+Group=ffpanel
+WorkingDirectory=/opt/ff-panel
+
+Environment=PANEL_HOST=127.0.0.1
+Environment=PANEL_PORT=8787
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONIOENCODING=utf-8
+
+ExecStart=/opt/ff-panel/.venv/bin/python web/server.py
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

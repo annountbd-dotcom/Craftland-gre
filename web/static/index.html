@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>MIDX // CYBERZONE — BR RANK Control</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">M<span>X</span></div>
+      <div class="brandtext">
+        <h1>MIDX // CYBERZONE</h1>
+        <p>BR RANK — squad control panel</p>
+      </div>
+    </div>
+    <div class="status">
+      <span id="statusPill" class="pill idle"><i></i><b>idle</b></span>
+      <span id="statusMeta" class="status-meta">no job running</span>
+      <button id="stopBtn" class="btn danger ghost" disabled>Stop</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="dashboard">Dashboard</button>
+    <button class="tab" data-view="accounts">Accounts</button>
+    <button class="tab" data-view="generate">Generator</button>
+    <button class="tab" data-view="matches">Matches</button>
+    <button class="tab" data-view="craftland">Craftland</button>
+    <button class="tab" data-view="console">Console</button>
+  </nav>
+
+  <main>
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats">
+        <div class="card stat">
+          <span class="label">Accounts</span>
+          <b id="statAccounts">0</b>
+          <span class="sub" id="statRegions">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Squads ready</span>
+          <b id="statSquads">0</b>
+          <span class="sub" id="statSquadsSub">0 total</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Active job</span>
+          <b id="statJob" class="small">idle</b>
+          <span class="sub" id="statJobSub">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Dependencies</span>
+          <b id="statDeps" class="small">checking…</b>
+          <span class="sub" id="statDepsSub">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Matches played</span>
+          <b id="statMatches">0</b>
+          <span class="sub">Craftland · all time</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Bots in match</span>
+          <b id="statLive">0</b>
+          <span class="sub" id="statLiveSub">right now</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Region spread</h2>
+          </div>
+          <div id="regionBars" class="bars"><p class="empty">No accounts yet.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>System</h2>
+          </div>
+          <div class="kv" id="sysInfo">
+            <div><span>Engine</span><b>src/ (protected)</b></div>
+            <div><span>Mode</span><b>BR RANK</b></div>
+            <div><span>Panel</span><b id="sysVersion">v—</b></div>
+            <div><span>Uptime</span><b id="sysUptime">—</b></div>
+          </div>
+          <div id="depsBox" class="notice hidden">
+            <p id="depsText"></p>
+            <button id="installDepsBtn" class="btn">Install requirements</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Recent activity</h2>
+          <a href="#console" class="link" id="openConsole">open console →</a>
+        </div>
+        <pre id="miniLog" class="minilog">waiting for events…</pre>
+      </div>
+    </section>
+
+    <!-- ============ ACCOUNTS ============ -->
+    <section class="view" id="view-accounts">
+      <div class="card">
+        <div class="card-head">
+          <h2>Saved accounts <span id="accCount" class="count"></span></h2>
+          <div class="actions">
+            <button id="importToggle" class="btn">Import</button>
+            <a class="btn ghost" href="/api/export/accs" download="accs.txt">Export</a>
+            <button id="deleteSel" class="btn danger ghost" disabled>Delete selected</button>
+            <button id="refreshAccs" class="btn ghost">Refresh</button>
+          </div>
+        </div>
+
+        <div id="importBox" class="importbox hidden">
+          <p class="hint">Paste pipe records (<code>uid|pass|name|region|open_id|access_token|jwt|ingame_id|game_url|platform</code>) or one JSON object per line.</p>
+          <textarea id="importText" rows="5" spellcheck="false" placeholder="123456789|pass|Guest01|IND|..."></textarea>
+          <div class="actions right">
+            <button id="importCancel" class="btn ghost">Cancel</button>
+            <button id="importGo" class="btn">Import</button>
+          </div>
+        </div>
+
+        <div class="tablewrap">
+          <table class="acctable">
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" id="checkAll"></th>
+                <th>#</th>
+                <th>Name</th>
+                <th>UID</th>
+                <th>Region</th>
+                <th>In-game ID</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="accRows">
+              <tr><td colspan="7" class="empty">No accounts saved yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GENERATOR ============ -->
+    <section class="view" id="view-generate">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Guest generator</h2></div>
+          <p class="hint">Fresh guest accounts banata hai (attached <code>app.py</code> generator: BD/IND, bio setter) aur <code>accs.txt</code> me append karta hai. Live output Console tab me aata hai. Garena ek IP par ~10 registrations ke baad rate-limit karta hai, isliye wrapper rotating proxies se registrations karta hai — kitne banenge utne hi save honge, par bade batch (50+) me time lagega. 5-minute online bot off hai; accounts match chalate waqt hi online honge.</p>
+          <form id="genForm" class="form">
+            <label>How many
+              <input id="genCount" type="number" min="1" max="500" value="10" required>
+            </label>
+            <label>Name prefix
+              <input id="genPrefix" type="text" value="vai" maxlength="24" required>
+            </label>
+            <label>Region
+              <select id="genRegion"></select>
+            </label>
+            <button class="btn accent" type="submit" id="genStart">Generate accounts</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Output</h2></div>
+          <pre id="genLog" class="minilog tall">generator output appears here…</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MATCHES ============ -->
+    <section class="view" id="view-matches">
+      <div class="card sticky-controls">
+        <div class="card-head wrap">
+          <h2>Start BR ranked</h2>
+          <div class="actions">
+            <label class="inline">Rounds
+              <input id="rounds" type="number" min="1" max="10000" value="1">
+            </label>
+            <button id="selectAllSquads" class="btn ghost">All</button>
+            <button id="selectNoneSquads" class="btn ghost">None</button>
+            <button id="startBtn" class="btn accent">Start selected</button>
+          </div>
+        </div>
+        <p class="hint">Squads follow <code>accs.txt</code> order — groups of four. A squad needs 2–4 accounts, same region, unique identity. Matching workers run in parallel; one failing squad does not stop the rest.</p>
+        <div class="hint" id="squadIssue"></div>
+      </div>
+      <div id="squadGrid" class="squads"></div>
+    </section>
+
+    <!-- ============ CRAFTLAND ============ -->
+    <section class="view" id="view-craftland">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Join Craftland</h2></div>
+          <p class="hint">Capture-driven: TCP lobby search by map code, UDP join, idle/walk autoplay. When the server ends a match it automatically searches the next one, until the Minutes budget runs out.</p>
+          <form id="craftForm" class="form">
+            <label>Search / map / room code
+              <input id="craftCode" type="text" spellcheck="false" value="DBBC9C2B20468C21FA6EDBD7E4C29EFE1052" placeholder="#FREEFIRE<room code>">
+            </label>
+            <label>Room code <span class="muted">(optional)</span>
+              <input id="craftRoomCode" type="text" spellcheck="false" placeholder="70DD…Q476">
+            </label>
+            <label>Room name <span class="muted">(optional)</span>
+              <input id="craftRoomName" type="text" placeholder="ट्यूटोरियल लेवल">
+            </label>
+            <label>Manual IDs <span class="muted">(UID / in-game ID / slot, comma separated — optional)</span>
+              <input id="craftIds" type="text" spellcheck="false" placeholder="8547998673, 94467d…, 3">
+            </label>
+            <label>Movement
+              <select id="craftMovement">
+                <option value="idle">idle</option>
+                <option value="walk">walk</option>
+              </select>
+            </label>
+            <label>Minutes
+              <input id="craftMinutes" type="number" min="0.2" max="240" step="0.5" value="15">
+            </label>
+            <button class="btn accent" type="submit" id="craftStart">Join selected</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Accounts <span id="craftCount" class="count"></span></h2>
+            <div class="actions">
+              <button id="craftAll" class="btn ghost" type="button">All</button>
+              <button id="craftNone" class="btn ghost" type="button">None</button>
+            </div>
+          </div>
+          <div id="craftAccounts" class="craftaccs">
+            <p class="empty">No accounts yet.</p>
+          </div>
+          <p class="hint">Selection here is independent from the BR squad selection.</p>
+        </div>
+      </div>
+
+      <div class="card tracker-card">
+        <div class="card-head"><h2>Match tracker</h2></div>
+        <div class="tracker-stats">
+          <div><span>Total matches played</span><b id="trackMatches">0</b></div>
+          <div><span>Bots in match right now</span><b id="trackLive">0</b></div>
+        </div>
+        <div id="trackerList" class="tracklist">
+          <p class="empty">Koi bot match me nahi hai.</p>
+        </div>
+      </div>
+
+      <div class="card guest-card">
+        <div class="card-head"><h2>Add guest ID manually</h2></div>
+        <p class="hint">Real guest UID + password. Engine se login verify hota hai, phir account <code>accs.txt</code> me add ho jaata hai — dobara generate/import nahi karna padega.</p>
+        <form id="guestForm" class="form">
+          <label>Guest ID (UID)
+            <input id="guestUid" type="text" inputmode="numeric" spellcheck="false" placeholder="8547998673" required>
+          </label>
+          <label>Password
+            <input id="guestPass" type="password" spellcheck="false" placeholder="guest password" required>
+          </label>
+          <label>Region
+            <select id="guestRegion"></select>
+          </label>
+          <button class="btn accent" type="submit" id="guestAdd">Verify &amp; Add</button>
+        </form>
+        <pre id="guestLog" class="minilog">guest login output appears here…</pre>
+      </div>
+    </section>
+
+    <!-- ============ CONSOLE ============ -->
+    <section class="view" id="view-console">
+      <div class="card consolecard">
+        <div class="card-head wrap">
+          <h2>Live console</h2>
+          <div class="actions">
+            <input id="logFilter" class="filter" type="text" placeholder="filter lines…">
+            <label class="inline check"><input type="checkbox" id="autoscroll" checked> auto-scroll</label>
+            <button id="clearLog" class="btn ghost">Clear</button>
+            <a class="btn ghost" href="/api/history" download="panel-log.json">Snapshot</a>
+          </div>
+        </div>
+        <pre id="console" class="console"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>MIDX Panel · local control surface</span>
+    <span id="connState" class="conn">connecting…</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
